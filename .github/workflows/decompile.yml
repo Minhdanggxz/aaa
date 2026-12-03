@@ -9,10 +9,20 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: |
-          wget -q https://github.com/leibnitz27/cfr/releases/download/0.152/cfr-0.152.jar
-          java -jar cfr-0.152.jar Leakestan-Addon-V5__1_.jar --outputdir out
+      - name: Chuẩn bị
+        run: |
+          mkdir -p /tmp/tools
+          wget -q -O /tmp/tools/cfr.jar https://github.com/leibnitz27/cfr/releases/download/0.152/cfr-0.152.jar
+          wget -q -O /tmp/tools/procyon.jar https://github.com/mstrobel/procyon/releases/download/v0.6.0/procyon-decompiler-0.6.0.jar
+          cp ./*.jar /tmp/input.jar
+          ls -la /tmp/input.jar /tmp/tools
+      - name: CFR
+        run: java -jar /tmp/tools/cfr.jar /tmp/input.jar --outputdir out-cfr
+      - name: Procyon
+        run: java -jar /tmp/tools/procyon.jar -jar /tmp/input.jar -o out-procyon
       - uses: actions/upload-artifact@v4
         with:
           name: decompiled
-          path: out
+          path: |
+            out-cfr
+            out-procyon
